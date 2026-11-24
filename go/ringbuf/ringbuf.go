@@ -51,7 +51,10 @@ type ExtentDesc struct {
 	Data       [65536]byte // pre-image extent bytes
 }
 
-const extentDescSize = unsafe.Sizeof(ExtentDesc{})
+const (
+	extentHeaderSize = 84
+	extentDescSize   = unsafe.Sizeof(ExtentDesc{})
+)
 
 // ExtentDescSize returns the serialized size of an ExtentDesc.
 func ExtentDescSize() uintptr { return extentDescSize }
@@ -188,11 +191,11 @@ func (r *Reader) readOne() (*ExtentDesc, bool, error) {
 	// Publish the updated consumer position back into the shared mapping.
 	binary.LittleEndian.PutUint32(r.data[0:4], newConsumer)
 
-	if uint32(recLen-8) < uint32(extentDescSize) {
+	if uint32(recLen-8) < uint32(extentHeaderSize) {
 		return nil, false, fmt.Errorf("record too small for ExtentDesc: %d", recLen-8)
 	}
 
-	desc, err := decodeExtentDesc(payload[:extentDescSize])
+	desc, err := decodeExtentDesc(payload)
 	if err != nil {
 		return nil, false, err
 	}
@@ -212,8 +215,8 @@ func (r *Reader) Stop() error {
 func (r *Reader) Close() error { return r.Stop() }
 
 func decodeExtentDesc(b []byte) (*ExtentDesc, error) {
-	if len(b) < int(extentDescSize) {
-		return nil, fmt.Errorf("extent desc truncated: %d < %d", len(b), extentDescSize)
+	if len(b) < extentHeaderSize {
+		return nil, fmt.Errorf("extent desc truncated: %d < %d", len(b), extentHeaderSize)
 	}
 	d := &ExtentDesc{}
 	d.PID = binary.LittleEndian.Uint32(b[0:4])
@@ -229,7 +232,9 @@ func decodeExtentDesc(b []byte) (*ExtentDesc, error) {
 	copy(d.Magic[:], b[56:72])
 	d.MagicDelta = b[72]
 	d.Entropy = float32FromBytes(binary.LittleEndian.Uint32(b[76:80]))
-	copy(d.Data[:], b[84:84+int(extentDescSize)-84])
+	if len(b) > extentHeaderSize {
+		copy(d.Data[:], b[extentHeaderSize:])
+	}
 	return d, nil
 }
 
