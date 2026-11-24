@@ -1,0 +1,6 @@
+name = "Chronos"
+version = "0.1.0"
+defaultTargets = ["Chronos"]
+
+[[lean_lib]]
+name = "Chronos"
