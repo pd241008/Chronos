@@ -21,3 +21,5 @@ go/chronosd
 
 # Pre-existing reference artifacts (not Chronos source)
 /artifact/
+
+.lake/
