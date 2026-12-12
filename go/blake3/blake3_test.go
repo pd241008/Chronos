@@ -185,3 +185,29 @@ func TestMerkleEngine(t *testing.T) {
 
 // ensure ExtentDesc is referenced
 var _ = ringbuf.ExtentDesc{}
+
+// TestVerifyParallelMatchesSequential ensures parallel leaf verification
+// matches single-threaded Hash across all extents.
+func TestVerifyParallelMatchesSequential(t *testing.T) {
+	descs := make([]*ringbuf.ExtentDesc, 64)
+	for i := range descs {
+		d := &ringbuf.ExtentDesc{PID: uint32(i + 1), Size: 4096}
+		for j := range d.Data {
+			d.Data[j] = byte((i*31 + j) & 0xff)
+		}
+		descs[i] = d
+	}
+	got, err := VerifyParallel(descs, 4)
+	if err != nil {
+		t.Fatalf("VerifyParallel: %v", err)
+	}
+	if len(got) != len(descs) {
+		t.Fatalf("len = %d, want %d", len(got), len(descs))
+	}
+	for i, d := range descs {
+		want := Hash(d.Data[:4096])
+		if got[i] != want {
+			t.Fatalf("extent %d digest mismatch", i)
+		}
+	}
+}

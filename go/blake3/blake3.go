@@ -14,6 +14,8 @@
 package blake3
 
 import (
+	"errors"
+	"runtime"
 	"sync"
 
 	"chronosd/ringbuf"
@@ -435,4 +437,63 @@ func (m *Merkle) VerifyExtent(d *ringbuf.ExtentDesc) (bool, error) {
 		h2 = Hash(nil)
 	}
 	return h1 == h2, nil
+}
+
+// VerifyParallel hashes each extent pre-image concurrently across worker
+// goroutines and returns the per-extent leaf digests along with aggregate
+// pass status. If workers <= 0, defaults to runtime.NumCPU().
+func VerifyParallel(descs []*ringbuf.ExtentDesc, workers int) ([][OutLength]byte, error) {
+	if len(descs) == 0 {
+		return nil, nil
+	}
+	if workers <= 0 {
+		workers = runtime.NumCPU()
+	}
+	if workers > len(descs) {
+		workers = len(descs)
+	}
+
+	out := make([][OutLength]byte, len(descs))
+	var wg sync.WaitGroup
+	var errOnce sync.Once
+	var firstErr error
+
+	chunk := (len(descs) + workers - 1) / workers
+	for w := 0; w < workers; w++ {
+		start := w * chunk
+		end := start + chunk
+		if end > len(descs) {
+			end = len(descs)
+		}
+		if start >= end {
+			break
+		}
+		wg.Add(1)
+		go func(lo, hi int) {
+			defer wg.Done()
+			for i := lo; i < hi; i++ {
+				d := descs[i]
+				if d == nil {
+					errOnce.Do(func() {
+						firstErr = errors.New("blake3: nil descriptor in parallel batch")
+					})
+					return
+				}
+				sz := int(d.Size)
+				if sz > len(d.Data) {
+					sz = len(d.Data)
+				}
+				if sz > 0 {
+					out[i] = Hash(d.Data[:sz])
+				} else {
+					out[i] = Hash(nil)
+				}
+			}
+		}(start, end)
+	}
+	wg.Wait()
+	if firstErr != nil {
+		return nil, firstErr
+	}
+	return out, nil
 }
