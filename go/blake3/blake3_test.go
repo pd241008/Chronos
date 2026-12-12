@@ -135,7 +135,7 @@ func TestCommitAndVerifyExtent(t *testing.T) {
 	desc := &ringbuf.ExtentDesc{
 		PID:  1234,
 		Size: 16,
-		Data: [65536]byte{},
+		Data: [4096]byte{},
 	}
 	copy(desc.Data[:], []byte("merkle-test-data"))
 
@@ -157,9 +157,9 @@ func TestCommitAndVerifyExtent(t *testing.T) {
 // TestMerkleEngine ensures NewMerkle / AddExtent / Root / Commit works.
 func TestMerkleEngine(t *testing.T) {
 	m := NewMerkle()
-	d1 := &ringbuf.ExtentDesc{PID: 1, Size: 5, Data: [65536]byte{}}
+	d1 := &ringbuf.ExtentDesc{PID: 1, Size: 5, Data: [4096]byte{}}
 	copy(d1.Data[:], []byte("hello"))
-	d2 := &ringbuf.ExtentDesc{PID: 2, Size: 5, Data: [65536]byte{}}
+	d2 := &ringbuf.ExtentDesc{PID: 2, Size: 5, Data: [4096]byte{}}
 	copy(d2.Data[:], []byte("world"))
 
 	m.AddExtent(d1)

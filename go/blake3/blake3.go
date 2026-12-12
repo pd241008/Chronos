@@ -196,7 +196,7 @@ func (h *Hasher) Write(p []byte) (int, error) {
 		if h.bufLen < BlockLength {
 			return len(p) + n, nil
 		}
-		hashBlock(nil, h.cv, h.buf, h.counter, BlockLength, h.flags)
+		h.cv = compress(h.cv, h.buf, h.counter, BlockLength, h.flags)
 		h.counter++
 		h.bufLen = 0
 		h.flags &^= flagsChunkStart // only first block is chunk start
@@ -204,7 +204,7 @@ func (h *Hasher) Write(p []byte) (int, error) {
 	for len(p) >= BlockLength {
 		var blk [BlockLength]byte
 		copy(blk[:], p[:BlockLength])
-		hashBlock(nil, h.cv, blk, h.counter, BlockLength, h.flags)
+		h.cv = compress(h.cv, blk, h.counter, BlockLength, h.flags)
 		h.counter++
 		p = p[BlockLength:]
 		h.flags &^= flagsChunkStart

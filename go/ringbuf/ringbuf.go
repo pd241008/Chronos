@@ -48,12 +48,13 @@ type ExtentDesc struct {
 	_          [3]byte
 	Entropy    float32
 	_          [3]byte
-	Data       [65536]byte // pre-image extent bytes
+	Data       [chronosMaxExtent]byte // pre-image extent bytes
 }
 
 const (
-	extentHeaderSize = 84
-	extentDescSize   = unsafe.Sizeof(ExtentDesc{})
+	extentHeaderSize   = 84
+	extentDescSize     = unsafe.Sizeof(ExtentDesc{})
+	chronosMaxExtent   = 4096 // max diverted extent bytes (matches kernel)
 )
 
 // ExtentDescSize returns the serialized size of an ExtentDesc.
@@ -236,6 +237,13 @@ func decodeExtentDesc(b []byte) (*ExtentDesc, error) {
 		copy(d.Data[:], b[extentHeaderSize:])
 	}
 	return d, nil
+}
+
+// DecodeExtentDesc deserializes a raw ring-buffer payload into an ExtentDesc.
+// It is the exported counterpart of decodeExtentDesc for benchmarks and
+// external tooling.
+func DecodeExtentDesc(b []byte) (*ExtentDesc, error) {
+	return decodeExtentDesc(b)
 }
 
 // float32FromBytes reconstructs a float32 from its little-endian uint32 bits.
