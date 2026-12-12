@@ -123,6 +123,9 @@ static inline void chronos_fill_desc(struct chronos_extent_desc *d,
 	d->dev_minor = 0;
 	d->magic_delta = 0;
 	d->entropy_fixed = 0;
+	d->seq_id = d->ts_ns;
+	d->chunk_idx = 0;
+	d->num_chunks = 1;
 	__builtin_memset(d->magic, 0, sizeof(d->magic));
 #ifdef CHRONOS_HAS_BTF
 	if (file) {
@@ -201,6 +204,7 @@ static inline void chronos_divert_writev(struct file *file,
 
 	__u8 window[CHRONOS_MAGIC_DELTA_MAX + 1];
 	__u64 off = pos;
+	__u64 seq = bpf_ktime_get_ns();
 	__u32 i;
 
 	for (i = 0; i < CHRONOS_MAX_IOV; i++) {
@@ -233,6 +237,9 @@ static inline void chronos_divert_writev(struct file *file,
 		__u32 size = len > 4096 ? 4096 : (__u32)len;
 		chronos_fill_desc(d, file, size, off, fd,
 				  CHRONOS_MODE_VFS_WRITEV);
+		d->seq_id = seq;
+		d->chunk_idx = i;
+		d->num_chunks = n;
 		__builtin_memcpy(d->magic, window, sizeof(window));
 		d->magic_delta = 0;
 

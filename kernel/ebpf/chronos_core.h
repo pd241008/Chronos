@@ -34,7 +34,9 @@ struct __attribute__((aligned(CHRONOS_CACHE_LINE))) chronos_extent_desc {
 	__u8   magic_delta;
 	__u8   pad1[3];
 	__s32  entropy_fixed;
-	__u8   pad2[4];
+	__u64  seq_id;
+	__u32  chunk_idx;
+	__u32  num_chunks;
 	__u8   data[CHRONOS_MAX_EXTENT];
 };
 
