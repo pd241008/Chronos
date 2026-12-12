@@ -111,16 +111,20 @@ func processDescriptor(d *ringbuf.ExtentDesc,
 		// channels whose fd/offset the kernel could not populate without
 		// BTF) are detection-only: we log them but never kill or splice.
 		if d.Size > 0 && d.FD > 0 {
-			// Race-free restore: clone the target fd via pidfd BEFORE
-			// terminating the process, so the fd stays valid after death.
-			// Never terminate ourselves.
+			// Race-free restore: duplicate the target fd via pidfd BEFORE
+			// terminating the process, so the fd survives /proc/<pid>/fd teardown.
+			clonedFD, err := splicer.CloneVictimFD(d.PID, d.FD)
+			if err != nil {
+				log.Printf("clone fd pid=%d fd=%d err=%v", d.PID, d.FD, err)
+				return
+			}
 			if d.PID != uint32(os.Getpid()) {
 				if err := splicing.KillProcessTree(d.PID); err != nil {
 					log.Printf("kill tree pid=%d err=%v", d.PID, err)
 				}
 			}
 			t1 := time.Now()
-			if err := splicer.SpliceByPidFd(d.PID, d.FD, d); err != nil {
+			if err := splicer.ReplayAndSyncFD(clonedFD, d); err != nil {
 				log.Printf("splice pid=%d fd=%d err=%v", d.PID, d.FD, err)
 				tel.Observe(telemetry.MetricSpliceUs, time.Since(t1), d.PID)
 				return
