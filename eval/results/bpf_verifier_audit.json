@@ -1,0 +1,13 @@
+{
+  "kernel": "Linux 6.18.58.1-microsoft-standard-WSL2",
+  "load_rc": 0,
+  "programs": [
+    {"name": "chronos_kprobe_vfs_write", "section": "kprobe/vfs_write", "elf_insns": 93, "verified_insns": 125, "limit": 1000000, "stack_bytes": 16, "verify_time_us": 812, "peak_states": 8},
+    {"name": "chronos_kprobe_vfs_writev", "section": "kprobe/vfs_writev", "elf_insns": 170, "verified_insns": 9157, "limit": 1000000, "stack_bytes": 312, "verify_time_us": 23064, "peak_states": 82},
+    {"name": "chronos_kprobe_security_file_permission", "section": "kprobe/security_file_permission", "elf_insns": 56, "verified_insns": 65, "limit": 1000000, "stack_bytes": 8, "verify_time_us": 152, "peak_states": 5},
+    {"name": "chronos_kprobe_page_mkwrite", "section": "kprobe/do_wp_page", "elf_insns": 37, "verified_insns": 36, "limit": 1000000, "stack_bytes": 0, "verify_time_us": 65, "peak_states": 2},
+    {"name": "chronos_kprobe_io_uring", "section": "kprobe/io_write", "elf_insns": 36, "verified_insns": 35, "limit": 1000000, "stack_bytes": 0, "verify_time_us": 67, "peak_states": 2},
+    {"name": "chronos_kprobe_vfs_unlink", "section": "kprobe/vfs_unlink", "elf_insns": 36, "verified_insns": 35, "limit": 1000000, "stack_bytes": 0, "verify_time_us": 57, "peak_states": 2},
+    {"name": "chronos_kprobe_vfs_rename", "section": "kprobe/vfs_rename", "elf_insns": 36, "verified_insns": 35, "limit": 1000000, "stack_bytes": 0, "verify_time_us": 54, "peak_states": 2}
+  ]
+}

@@ -1,0 +1,87 @@
+{
+  "benchmark": "components",
+  "kernel": "6.18.58.1-microsoft-standard-WSL2",
+  "machine": "x86_64",
+  "go_version": "go1.27.3-X:nodwarf5",
+  "results": {
+    "blake3_hash_1MiB": {
+      "ns_per_op": 5856445.6186,
+      "ops_per_sec": 170.75203376327994,
+      "gb_per_sec": 0.04168750824298826
+    },
+    "blake3_hash_4KiB": {
+      "ns_per_op": 126896.102,
+      "ops_per_sec": 7880.462711139859,
+      "gb_per_sec": 0.03006157955604499
+    },
+    "blake3_parallel_16MiB": {
+      "num_cpu": 20,
+      "total_bytes": 16777216,
+      "workers_1": {
+        "elapsed_ms": 350.691,
+        "mb_per_sec": 45.62421048729509,
+        "speedup": 1
+      },
+      "workers_2": {
+        "elapsed_ms": 219.547,
+        "mb_per_sec": 72.87733378274356,
+        "speedup": 1.5973390663502576
+      },
+      "workers_20": {
+        "elapsed_ms": 74.039,
+        "mb_per_sec": 216.10232445062735,
+        "speedup": 4.736571266494685
+      },
+      "workers_4": {
+        "elapsed_ms": 119.472,
+        "mb_per_sec": 133.92259274139548,
+        "speedup": 2.935340498192045
+      }
+    },
+    "blake3_verify_4KiB": {
+      "ns_per_op": 162867.6332,
+      "ops_per_sec": 6139.955375737602,
+      "gb_per_sec": 0.02342207098288575
+    },
+    "ringbuf_decode": {
+      "ns_per_op": 1248.3122,
+      "ops_per_sec": 801081.6524904587
+    },
+    "rollback_10k_40MiB": {
+      "bit_exact": true,
+      "coalesced_gb_per_sec": 1.3161530799138847,
+      "coalesced_pwritev_calls": 10,
+      "coalesced_pwritev_ms": 31.121,
+      "discrete_pwrite64_ms": 77.328,
+      "extents": 10000,
+      "speedup_vs_discrete": 2.4847530606342985,
+      "total_bytes": 40960000
+    },
+    "splice_pwrite_4KiB": {
+      "ns_per_op": 1345867.0044,
+      "ops_per_sec": 743.015466409929,
+      "p50_ns": 1252334,
+      "p99_ns": 2777408
+    },
+    "workload_rollbacks": {
+      "git_index": {
+        "corrupted_bytes": 1346,
+        "git_fsck_ok": true,
+        "passed": true,
+        "restore_us": 3247.089
+      },
+      "sqlite3_wal": {
+        "corrupted_bytes": 16384,
+        "integrity_check": "ok\n500",
+        "passed": true,
+        "restore_us": 2996.933
+      },
+      "vector_shard": {
+        "corrupted_bytes": 32768,
+        "passed": true,
+        "restore_us": 4344.32,
+        "sha256_match": true
+      }
+    }
+  }
+}

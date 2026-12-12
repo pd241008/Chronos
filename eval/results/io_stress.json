@@ -1,0 +1,17 @@
+{
+  "benchmark": "io_stress_4kib_random_pwrite64",
+  "kernel": "6.18.58.1-microsoft-standard-WSL2",
+  "machine": "x86_64",
+  "threads_1": {
+    "writes": 5000,
+    "baseline_extents_per_s": 967085.3, "baseline_p50_us": 0.51, "baseline_p99_us": 4.93,
+    "chronos_extents_per_s": 134704.7, "chronos_p50_us": 1.18, "chronos_p99_us": 78.11,
+    "rb_events_observed": 5008
+  },
+  "threads_16": {
+    "writes": 16000,
+    "baseline_extents_per_s": 969717.6, "baseline_p50_us": 0.74, "baseline_p99_us": 205.10,
+    "chronos_extents_per_s": 367529.4, "chronos_p50_us": 1.39, "chronos_p99_us": 969.80,
+    "rb_events_observed": 16057
+  }
+}

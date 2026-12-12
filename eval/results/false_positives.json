@@ -1,0 +1,14 @@
+{
+  "benchmark": "benign_false_positives",
+  "kernel": "6.18.58.1-microsoft-standard-WSL2",
+  "machine": "x86_64",
+  "workloads": [
+    {"name": "zstd_3", "extents_4kib": 35, "mean_shannon_bpb": 7.748, "naive_flags": 30, "naive_fp_pct": 85.71, "multifactor_kills": 0, "multifactor_fp_pct": 0.00, "elapsed_ms": 21.62},
+    {"name": "zstd_19", "extents_4kib": 24, "mean_shannon_bpb": 7.835, "naive_flags": 23, "naive_fp_pct": 95.83, "multifactor_kills": 0, "multifactor_fp_pct": 0.00, "elapsed_ms": 164.02},
+    {"name": "gzip", "extents_4kib": 518, "mean_shannon_bpb": 7.622, "naive_flags": 517, "naive_fp_pct": 99.81, "multifactor_kills": 0, "multifactor_fp_pct": 0.00, "elapsed_ms": 151.20},
+    {"name": "openssl_enc", "extents_4kib": 1025, "mean_shannon_bpb": 7.952, "naive_flags": 1024, "naive_fp_pct": 99.90, "multifactor_kills": 0, "multifactor_fp_pct": 0.00, "elapsed_ms": 58.69},
+    {"name": "sqlite3_vacuum", "extents_4kib": 538, "mean_shannon_bpb": 4.260, "naive_flags": 0, "naive_fp_pct": 0.00, "multifactor_kills": 0, "multifactor_fp_pct": 0.00, "elapsed_ms": 26.71},
+    {"name": "git_gc", "extents_4kib": 524, "mean_shannon_bpb": 7.767, "naive_flags": 524, "naive_fp_pct": 100.00, "multifactor_kills": 0, "multifactor_fp_pct": 0.00, "elapsed_ms": 119.65},
+    {"name": "clang_build", "extents_4kib": 11, "mean_shannon_bpb": 3.954, "naive_flags": 0, "naive_fp_pct": 0.00, "multifactor_kills": 0, "multifactor_fp_pct": 0.00, "elapsed_ms": 615.20}
+  ]
+}
