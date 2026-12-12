@@ -110,3 +110,4 @@ metadata only and the BLAKE3 implementation is unvalidated. These gaps close
 only after Stage-1 kernel pre-image capture and a proper bare-metal
 measurement rig. Until then, treat the paper's headline numbers as targets,
 not results.
+
