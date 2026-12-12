@@ -1,0 +1,56 @@
+{
+  "note": "Measured on the current host. These numbers cover only the components implemented in this repository; they are not the paper's end-to-end containment claims.",
+  "environment": {
+    "kernel": "6.18.58.1-microsoft-standard-WSL2",
+    "machine": "x86_64",
+    "go_version": "go1.27.3-X:nodwarf5"
+  },
+  "measurements": {
+    "components_ns": {
+      "blake3_hash_1MiB": 8221902.25,
+      "blake3_hash_4KiB": 126754.91,
+      "blake3_verify_4KiB": 280796.78,
+      "ringbuf_decode": 2102.14,
+      "splice_pwrite_4KiB": 1826164.21
+    },
+    "classification_ns": {
+      "entropy_compute_64B": 40.48,
+      "entropy_update_64B": 104.48,
+      "magic_delta_16B": 3.27,
+      "log2_fixed": 5.57
+    },
+    "interception": {
+      "samples": 1000,
+      "captured": 1000,
+      "missing": 0,
+      "write_baseline_p99_ns": 56098,
+      "write_chronos_p99_ns": 147645,
+      "p99_overhead_pct": 163.19,
+      "delivery_mean_ns": 14451.2,
+      "delivery_p99_ns": 158783
+    },
+    "simulator_full": {
+      "pattern": "full",
+      "stride": 4,
+      "files": 24,
+      "size_bytes": 4096,
+      "throughput_mbps": 39.32,
+      "latency_p50_us": 76.67,
+      "latency_p99_us": 233.24
+    },
+    "simulator_stride": {
+      "pattern": "stride",
+      "stride": 4,
+      "files": 24,
+      "size_bytes": 4096,
+      "throughput_mbps": 17.03,
+      "latency_p50_us": 165.92,
+      "latency_p99_us": 354.53
+    }
+  },
+  "figures": [
+    "figures/fig_components.pdf",
+    "figures/fig_interception.pdf",
+    "figures/fig_simulator.pdf"
+  ]
+}

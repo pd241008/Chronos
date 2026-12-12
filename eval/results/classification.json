@@ -1,0 +1,12 @@
+{
+  "benchmark": "classification",
+  "kernel": "6.18.58.1-microsoft-standard-WSL2",
+  "machine": "x86_64",
+  "iterations": 1000000,
+  "results": {
+    "entropy_compute_64B": {"ns_per_op": 40.48, "ops_per_sec": 24702287},
+    "entropy_update_64B":  {"ns_per_op": 104.48, "ops_per_sec": 9571564},
+    "magic_delta_16B":     {"ns_per_op": 3.27, "ops_per_sec": 305518707},
+    "log2_fixed":          {"ns_per_op": 5.57, "ops_per_sec": 179627155}
+  }
+}

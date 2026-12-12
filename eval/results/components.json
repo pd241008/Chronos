@@ -1,0 +1,33 @@
+{
+  "benchmark": "components",
+  "kernel": "6.18.58.1-microsoft-standard-WSL2",
+  "machine": "x86_64",
+  "go_version": "go1.27.3-X:nodwarf5",
+  "results": {
+    "blake3_hash_1MiB": {
+      "ns_per_op": 8221902.2508,
+      "ops_per_sec": 121.62635476512737,
+      "gb_per_sec": 0.029693934268829925
+    },
+    "blake3_hash_4KiB": {
+      "ns_per_op": 126754.9098,
+      "ops_per_sec": 7889.240752708106,
+      "gb_per_sec": 0.03009506512721293
+    },
+    "blake3_verify_4KiB": {
+      "ns_per_op": 280796.7762,
+      "ops_per_sec": 3561.294447653277,
+      "gb_per_sec": 0.013585260191548452
+    },
+    "ringbuf_decode": {
+      "ns_per_op": 2102.138,
+      "ops_per_sec": 475706.162012199
+    },
+    "splice_pwrite_4KiB": {
+      "ns_per_op": 1826164.2078,
+      "ops_per_sec": 547.5958819742234,
+      "p50_ns": 1635990,
+      "p99_ns": 3560051
+    }
+  }
+}
