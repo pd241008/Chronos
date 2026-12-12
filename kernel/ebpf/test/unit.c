@@ -138,6 +138,35 @@ static void test_is_suspect(void)
 	CHECK(chronos_is_suspect(0, 0) == 0, "nothing anomalous -> benign");
 }
 
+static void test_entropy_lut_and_strided(void)
+{
+	__u8 uniform64[64];
+	__u8 const64[64];
+	for (__u32 i = 0; i < 64; i++) {
+		uniform64[i] = (__u8)i;
+		const64[i] = 0x55;
+	}
+	/* 64 distinct bytes -> exact log2(64)*1024 = 6144 */
+	CHECK(chronos_compute_entropy_lut(uniform64) == 6144,
+	      "LUT entropy 64 distinct bytes == 6144 (6.000 b/B)");
+	CHECK(chronos_compute_entropy_lut(const64) == 0,
+	      "LUT entropy constant 64 bytes == 0");
+
+	/* Alternating intermittent stripes (every 4th 16B stripe high entropy) */
+	__u8 inter[512];
+	memset(inter, 'A', sizeof(inter));
+	for (__u32 blk = 0; blk < 32; blk += 4) {
+		for (__u32 j = 0; j < 16; j++)
+			inter[blk * 16 + j] = (__u8)((blk * 17 + j * 13 + 7) & 0xff);
+	}
+	CHECK(chronos_strided_distinct(inter, sizeof(inter), 64) >= 14,
+	      "strided_distinct detects strided 16B high-entropy stripe");
+	CHECK(chronos_strided_bimodal(inter, sizeof(inter)) == 1,
+	      "strided_bimodal flags intermittent alternating stripes");
+	CHECK(chronos_strided_bimodal(uniform64, sizeof(uniform64)) == 0,
+	      "strided_bimodal does not flag uniform buffer");
+}
+
 int main(void)
 {
 	test_magic_delta();
@@ -147,6 +176,7 @@ int main(void)
 	test_entropy_update_accumulates();
 	test_entropy_decay();
 	test_is_suspect();
+	test_entropy_lut_and_strided();
 
 	printf("unit: %d checks, %d failures\n", checks, failures);
 	return failures ? 1 : 0;
