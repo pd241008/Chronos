@@ -13,7 +13,7 @@
 #define CHRONOS_ENTROPY_THRESHOLD 7680            /* 7.5 bits/byte * 1024 fp   */
 #define CHRONOS_MAGIC_DELTA_MAX   4               /* max magic mismatch        */
 #define CHRONOS_RINGBUF_SIZE      (1 << 22)       /* 4 MiB per-PID ringbuf     */
-#define CHRONOS_MAX_EXTENT        1024          /* max diverted extent bytes */
+#define CHRONOS_MAX_EXTENT        4096          /* max diverted extent bytes */
 #define CHRONOS_CACHE_LINE        64
 #define LOG2_SCALE                1024            /* fixed-point scale         */
 #define MAX_SAMPLES               1024            /* decay threshold           */
