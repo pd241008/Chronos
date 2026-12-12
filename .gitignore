@@ -24,6 +24,9 @@ eval/results/figures/*.pdf
 kernel/ebpf/test/bench_core
 kernel/ebpf/test/bench_e2e
 
+# Temp simulator output files
+eval/results/sim-files/
+
 # Pinned eBPF maps (runtime)
 /sys/fs/bpf/chronos_ringbuf
 
