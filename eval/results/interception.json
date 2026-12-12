@@ -1,0 +1,16 @@
+{
+  "benchmark": "interception",
+  "kernel": "6.18.58.1-microsoft-standard-WSL2",
+  "machine": "x86_64",
+  "samples": 1000,
+  "captured": 1000,
+  "missing": 0,
+  "write_latency_ns": {
+    "baseline_mean": 5114.3, "baseline_p50": 2041, "baseline_p99": 56098,
+    "chronos_mean": 13662.8, "chronos_p50": 6921, "chronos_p99": 147645,
+    "p99_overhead_pct": 163.19
+  },
+  "detect_latency_ns": {
+    "mean": 14451.2, "p50": 7274, "p99": 158783, "min": 5121, "max": 499083
+  }
+}

@@ -24,6 +24,9 @@ func buildExtentDesc(pid uint32, size uint64, offset uint64, data []byte) Extent
 		Mode:       1,
 		MagicDelta: 3,
 		Entropy:    7.5,
+		SeqID:      77,
+		ChunkIdx:   1,
+		NumChunks:  4,
 	}
 	copy(d.Magic[:], []byte{0x7f, 'E', 'L', 'F'})
 	copy(d.Data[:], data)
@@ -46,7 +49,10 @@ func serializeExtentDesc(d ExtentDesc, buf []byte) int {
 	copy(buf[56:72], d.Magic[:])
 	buf[72] = d.MagicDelta
 	binary.LittleEndian.PutUint32(buf[76:80], *(*uint32)(unsafe.Pointer(&d.Entropy)))
-	copy(buf[84:], d.Data[:])
+	binary.LittleEndian.PutUint64(buf[80:88], d.SeqID)
+	binary.LittleEndian.PutUint32(buf[88:92], d.ChunkIdx)
+	binary.LittleEndian.PutUint32(buf[92:96], d.NumChunks)
+	copy(buf[extentHeaderSize:], d.Data[:])
 	return int(extentDescSize)
 }
 

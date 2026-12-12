@@ -1,0 +1,20 @@
+{
+  "benchmark": "classification",
+  "kernel": "6.18.58.1-microsoft-standard-WSL2",
+  "machine": "x86_64",
+  "iterations": 1000000,
+  "results": {
+    "entropy_compute_64B":   {"ns_per_op": 43.39, "ops_per_sec": 23048534},
+    "entropy_update_64B":    {"ns_per_op": 99.14, "ops_per_sec": 10086443},
+    "magic_delta_16B":       {"ns_per_op": 3.42, "ops_per_sec": 292103422},
+    "log2_fixed":            {"ns_per_op": 6.42, "ops_per_sec": 155709493},
+    "entropy_lut_64B":       {"ns_per_op": 63.84, "ops_per_sec": 15665103},
+    "entropy_ieee754_64B":   {"ns_per_op": 589.02, "ops_per_sec": 1697726},
+    "strided_bimodal_512B":  {"ns_per_op": 559.41, "ops_per_sec": 1787612}
+  },
+  "lut_accuracy_2000_trials": {
+    "max_abs_err_bits_per_byte": 0.002660,
+    "mean_abs_err_bits_per_byte": 0.000429,
+    "speedup_vs_ieee754": 9.23
+  }
+}

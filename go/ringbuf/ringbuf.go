@@ -47,11 +47,17 @@ type ExtentDesc struct {
 	MagicDelta uint8
 	_          [3]byte
 	Entropy    float32
-	_          [3]byte
-	Data       [65536]byte // pre-image extent bytes
+	SeqID      uint64
+	ChunkIdx   uint32
+	NumChunks  uint32
+	Data       [chronosMaxExtent]byte // pre-image extent bytes
 }
 
-const extentDescSize = unsafe.Sizeof(ExtentDesc{})
+const (
+	extentHeaderSize   = 96
+	extentDescSize     = unsafe.Sizeof(ExtentDesc{})
+	chronosMaxExtent   = 4096 // max diverted extent bytes (matches kernel)
+)
 
 // ExtentDescSize returns the serialized size of an ExtentDesc.
 func ExtentDescSize() uintptr { return extentDescSize }
@@ -78,7 +84,10 @@ func MarshalExtentDesc(d *ExtentDesc, buf []byte) (int, error) {
 	copy(buf[56:72], d.Magic[:])
 	buf[72] = d.MagicDelta
 	binary.LittleEndian.PutUint32(buf[76:80], *(*uint32)(unsafe.Pointer(&d.Entropy)))
-	copy(buf[84:], d.Data[:])
+	binary.LittleEndian.PutUint64(buf[80:88], d.SeqID)
+	binary.LittleEndian.PutUint32(buf[88:92], d.ChunkIdx)
+	binary.LittleEndian.PutUint32(buf[92:96], d.NumChunks)
+	copy(buf[extentHeaderSize:], d.Data[:])
 	return int(extentDescSize), nil
 }
 
@@ -188,11 +197,11 @@ func (r *Reader) readOne() (*ExtentDesc, bool, error) {
 	// Publish the updated consumer position back into the shared mapping.
 	binary.LittleEndian.PutUint32(r.data[0:4], newConsumer)
 
-	if uint32(recLen-8) < uint32(extentDescSize) {
+	if uint32(recLen-8) < uint32(extentHeaderSize) {
 		return nil, false, fmt.Errorf("record too small for ExtentDesc: %d", recLen-8)
 	}
 
-	desc, err := decodeExtentDesc(payload[:extentDescSize])
+	desc, err := decodeExtentDesc(payload)
 	if err != nil {
 		return nil, false, err
 	}
@@ -212,8 +221,8 @@ func (r *Reader) Stop() error {
 func (r *Reader) Close() error { return r.Stop() }
 
 func decodeExtentDesc(b []byte) (*ExtentDesc, error) {
-	if len(b) < int(extentDescSize) {
-		return nil, fmt.Errorf("extent desc truncated: %d < %d", len(b), extentDescSize)
+	if len(b) < extentHeaderSize {
+		return nil, fmt.Errorf("extent desc truncated: %d < %d", len(b), extentHeaderSize)
 	}
 	d := &ExtentDesc{}
 	d.PID = binary.LittleEndian.Uint32(b[0:4])
@@ -229,8 +238,20 @@ func decodeExtentDesc(b []byte) (*ExtentDesc, error) {
 	copy(d.Magic[:], b[56:72])
 	d.MagicDelta = b[72]
 	d.Entropy = float32FromBytes(binary.LittleEndian.Uint32(b[76:80]))
-	copy(d.Data[:], b[84:84+int(extentDescSize)-84])
+	d.SeqID = binary.LittleEndian.Uint64(b[80:88])
+	d.ChunkIdx = binary.LittleEndian.Uint32(b[88:92])
+	d.NumChunks = binary.LittleEndian.Uint32(b[92:96])
+	if len(b) > extentHeaderSize {
+		copy(d.Data[:], b[extentHeaderSize:])
+	}
 	return d, nil
+}
+
+// DecodeExtentDesc deserializes a raw ring-buffer payload into an ExtentDesc.
+// It is the exported counterpart of decodeExtentDesc for benchmarks and
+// external tooling.
+func DecodeExtentDesc(b []byte) (*ExtentDesc, error) {
+	return decodeExtentDesc(b)
 }
 
 // float32FromBytes reconstructs a float32 from its little-endian uint32 bits.

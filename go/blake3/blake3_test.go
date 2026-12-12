@@ -135,7 +135,7 @@ func TestCommitAndVerifyExtent(t *testing.T) {
 	desc := &ringbuf.ExtentDesc{
 		PID:  1234,
 		Size: 16,
-		Data: [65536]byte{},
+		Data: [4096]byte{},
 	}
 	copy(desc.Data[:], []byte("merkle-test-data"))
 
@@ -157,9 +157,9 @@ func TestCommitAndVerifyExtent(t *testing.T) {
 // TestMerkleEngine ensures NewMerkle / AddExtent / Root / Commit works.
 func TestMerkleEngine(t *testing.T) {
 	m := NewMerkle()
-	d1 := &ringbuf.ExtentDesc{PID: 1, Size: 5, Data: [65536]byte{}}
+	d1 := &ringbuf.ExtentDesc{PID: 1, Size: 5, Data: [4096]byte{}}
 	copy(d1.Data[:], []byte("hello"))
-	d2 := &ringbuf.ExtentDesc{PID: 2, Size: 5, Data: [65536]byte{}}
+	d2 := &ringbuf.ExtentDesc{PID: 2, Size: 5, Data: [4096]byte{}}
 	copy(d2.Data[:], []byte("world"))
 
 	m.AddExtent(d1)
@@ -185,3 +185,29 @@ func TestMerkleEngine(t *testing.T) {
 
 // ensure ExtentDesc is referenced
 var _ = ringbuf.ExtentDesc{}
+
+// TestVerifyParallelMatchesSequential ensures parallel leaf verification
+// matches single-threaded Hash across all extents.
+func TestVerifyParallelMatchesSequential(t *testing.T) {
+	descs := make([]*ringbuf.ExtentDesc, 64)
+	for i := range descs {
+		d := &ringbuf.ExtentDesc{PID: uint32(i + 1), Size: 4096}
+		for j := range d.Data {
+			d.Data[j] = byte((i*31 + j) & 0xff)
+		}
+		descs[i] = d
+	}
+	got, err := VerifyParallel(descs, 4)
+	if err != nil {
+		t.Fatalf("VerifyParallel: %v", err)
+	}
+	if len(got) != len(descs) {
+		t.Fatalf("len = %d, want %d", len(got), len(descs))
+	}
+	for i, d := range descs {
+		want := Hash(d.Data[:4096])
+		if got[i] != want {
+			t.Fatalf("extent %d digest mismatch", i)
+		}
+	}
+}

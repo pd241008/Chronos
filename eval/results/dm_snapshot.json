@@ -1,0 +1,48 @@
+{
+  "benchmark": "dm_snapshot_loopback_ext4",
+  "kernel": "6.18.58.1-microsoft-standard-WSL2",
+  "volume_size_mib": 128,
+  "chunk_sectors": 8,
+  "trials": [
+    {
+      "corrupt_pages": 1,
+      "corrupt_kib": 4,
+      "dm_rollback_ms": 243.215,
+      "chronos_ext4_ms": 1.335,
+      "speedup_x": 182.2,
+      "dm_status_before_merge": "0 262144 snapshot 80/131072 16",
+      "dm_bit_exact": true,
+      "chronos_bit_exact": true
+    },
+    {
+      "corrupt_pages": 64,
+      "corrupt_kib": 256,
+      "dm_rollback_ms": 182.47,
+      "chronos_ext4_ms": 2.052,
+      "speedup_x": 88.9,
+      "dm_status_before_merge": "0 262144 snapshot 584/131072 16",
+      "dm_bit_exact": true,
+      "chronos_bit_exact": true
+    },
+    {
+      "corrupt_pages": 256,
+      "corrupt_kib": 1024,
+      "dm_rollback_ms": 347.264,
+      "chronos_ext4_ms": 6.911,
+      "speedup_x": 50.2,
+      "dm_status_before_merge": "0 262144 snapshot 2128/131072 24",
+      "dm_bit_exact": true,
+      "chronos_bit_exact": true
+    },
+    {
+      "corrupt_pages": 1024,
+      "corrupt_kib": 4096,
+      "dm_rollback_ms": 288.087,
+      "chronos_ext4_ms": 6.435,
+      "speedup_x": 44.8,
+      "dm_status_before_merge": "0 262144 snapshot 8400/131072 48",
+      "dm_bit_exact": true,
+      "chronos_bit_exact": true
+    }
+  ]
+}

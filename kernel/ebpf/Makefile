@@ -47,6 +47,15 @@ test/systems: test/systems.c chronos_bpf.o
 test/e2e: test/e2e.c chronos_bpf.o
 	$(CC) -O2 -g -Wall -Wextra -I. -o $@ test/e2e.c -lbpf
 
+# Evaluation benchmarks (emit JSON for the paper figure pipeline).
+test/bench_core: test/bench_core.c chronos_core.h
+	$(CC) -O2 -g -Wall -Wextra -I. -o $@ test/bench_core.c -lm
+
+test/bench_e2e: test/bench_e2e.c chronos_bpf.o
+	$(CC) -O2 -g -Wall -Wextra -I. -o $@ test/bench_e2e.c -lbpf
+
+bench: test/bench_core test/bench_e2e
+
 # Run the full test tier: unit, integration, systems, e2e
 test: test/unit test/integration test/systems test/e2e
 	@mountpoint -q /sys/fs/bpf 2>/dev/null || mount -t bpf none /sys/fs/bpf 2>/dev/null || true
@@ -56,7 +65,8 @@ test: test/unit test/integration test/systems test/e2e
 	./test/systems ./chronos_bpf.o
 	./test/e2e ./chronos_bpf.o
 
-.PHONY: all loader test test-unit test-integration test-systems test-e2e vmlinux clean
+.PHONY: all loader test test-unit test-integration test-systems test-e2e bench vmlinux clean
 
 clean:
-	rm -f *.o chronos_loader test/unit
+	rm -f *.o chronos_loader test/unit test/integration test/systems test/e2e \
+	      test/bench_core test/bench_e2e

@@ -1,0 +1,12 @@
+[package]
+name = "chronos-support"
+version = "0.1.0"
+edition = "2021"
+description = "Rust userspace support bridge for Chronos eBPF folio capture"
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+# Intentionally dependency-free: raw FFI against libbpf + bpf() syscall so the
+# crate builds offline and does not require crates.io.

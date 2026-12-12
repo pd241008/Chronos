@@ -106,18 +106,41 @@ func processDescriptor(d *ringbuf.ExtentDesc,
 	}
 
 	if ok {
-		// Pre-image is trustworthy: surgically splice it back into the
-		// backing file at its original offset.
-		t1 := time.Now()
-		if err := splicer.Splice(d); err != nil {
-			log.Printf("splice pid=%d fd=%d err=%v", d.PID, d.FD, err)
+		// Only attempt a real restore when we have a live fd and a
+		// non-empty extent. Metadata-only descriptors (e.g. interception
+		// channels whose fd/offset the kernel could not populate without
+		// BTF) are detection-only: we log them but never kill or splice.
+		if d.Size > 0 && d.FD > 0 {
+			// Race-free restore: duplicate the target fd via pidfd BEFORE
+			// terminating the process, so the fd survives /proc/<pid>/fd teardown.
+			clonedFD, err := splicer.CloneVictimFD(d.PID, d.FD)
+			if err != nil {
+				log.Printf("clone fd pid=%d fd=%d err=%v", d.PID, d.FD, err)
+				return
+			}
+			if d.PID != uint32(os.Getpid()) {
+				if err := splicing.KillProcessTree(d.PID); err != nil {
+					log.Printf("kill tree pid=%d err=%v", d.PID, err)
+				}
+			}
+			t1 := time.Now()
+			if err := splicer.ReplayAndSyncFD(clonedFD, d); err != nil {
+				log.Printf("splice pid=%d fd=%d err=%v", d.PID, d.FD, err)
+				tel.Observe(telemetry.MetricSpliceUs, time.Since(t1), d.PID)
+				return
+			}
 			tel.Observe(telemetry.MetricSpliceUs, time.Since(t1), d.PID)
-			return
+			tel.Observe(telemetry.MetricEvent, 0, d.PID)
+			log.Printf("chronosd: restored extent pid=%d ino=%d offset=%d size=%d mode=%d",
+				d.PID, d.Ino, d.Offset, d.Size, d.Mode)
+		} else if d.Size > 0 && d.FD == 0 {
+			log.Printf("chronosd: detection-only extent pid=%d size=%d mode=%d " +
+				"(fd not populated; restore deferred until BTF capture)",
+				d.PID, d.Size, d.Mode)
+		} else {
+			log.Printf("chronosd: pre-image integrity check FAILED pid=%d; skipping restore",
+				d.PID)
 		}
-		tel.Observe(telemetry.MetricSpliceUs, time.Since(t1), d.PID)
-		tel.Observe(telemetry.MetricEvent, 0, d.PID)
-		log.Printf("chronosd: restored extent pid=%d ino=%d offset=%d size=%d",
-			d.PID, d.Ino, d.Offset, d.Size)
 	} else {
 		log.Printf("chronosd: pre-image integrity check FAILED pid=%d; skipping restore",
 			d.PID)

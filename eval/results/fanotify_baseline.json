@@ -1,0 +1,8 @@
+{
+  "kernel": "Linux 6.18.58.1-microsoft-standard-WSL2",
+  "iters": 1000,
+  "fan_ok": 1,
+  "baseline": {"ops_s": 696762.63, "p50_us": 1.288, "p99_us": 2.819},
+  "fanotify_perm": {"ops_s": 10913.68, "p50_us": 82.571, "p99_us": 177.699, "perm_events": 2100},
+  "chronos_ebpf": {"ops_s": 174289.84, "p50_us": 2.565, "p99_us": 18.621, "rb_events": 1050}
+}
