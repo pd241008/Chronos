@@ -4,6 +4,7 @@ import (
 	"os"
 	"path/filepath"
 	"testing"
+	"time"
 
 	"chronosd/ringbuf"
 )
@@ -59,4 +60,76 @@ func TestSpliceByPathZeroSize(t *testing.T) {
 	if err == nil {
 		t.Error("SpliceByPath with zero size returned nil, want error")
 	}
+}
+
+// TestSpliceByPidFdRestoresExtent performs a race-free, pidfd-based surgical
+// restore: it corrupts a region of a live file, then replays the captured
+// pre-image through the caller's own fd (cloned via pidfd) and verifies
+// bit-exact restoration, reporting the splice latency.
+func TestSpliceByPidFdRestoresExtent(t *testing.T) {
+	const size = 4096
+	dir := t.TempDir()
+	path := filepath.Join(dir, "target.bin")
+
+	original := make([]byte, size)
+	for i := range original {
+		original[i] = byte(i*7 + 3)
+	}
+	if err := os.WriteFile(path, original, 0644); err != nil {
+		t.Fatalf("WriteFile: %v", err)
+	}
+
+	// Corrupt the entire region.
+	corrupt := make([]byte, size)
+	for i := range corrupt {
+		corrupt[i] = 0xFF
+	}
+	if err := os.WriteFile(path, corrupt, 0644); err != nil {
+		t.Fatalf("WriteFile corrupt: %v", err)
+	}
+
+	f, err := os.OpenFile(path, os.O_RDWR, 0)
+	if err != nil {
+		t.Fatalf("OpenFile: %v", err)
+	}
+	defer f.Close()
+
+	d := &ringbuf.ExtentDesc{
+		PID:    uint32(os.Getpid()),
+		FD:     uint32(f.Fd()),
+		Size:   size,
+		Offset: 0,
+		Mode:   1,
+	}
+	copy(d.Data[:], original)
+
+	s := NewSplicer()
+	t0 := time.Now()
+	if err := s.SpliceByPidFd(d.PID, d.FD, d); err != nil {
+		t.Fatalf("SpliceByPidFd: %v", err)
+	}
+	elapsed := time.Since(t0)
+
+	restored, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatalf("ReadFile: %v", err)
+	}
+	if string(restored) != string(original) {
+		t.Errorf("restored not bit-exact: first mismatch at %d",
+			firstMismatch(restored, original))
+	}
+	t.Logf("splice_by_pidfd_4KiB_ns=%d", elapsed.Nanoseconds())
+}
+
+func firstMismatch(a, b []byte) int {
+	n := len(a)
+	if len(b) < n {
+		n = len(b)
+	}
+	for i := 0; i < n; i++ {
+		if a[i] != b[i] {
+			return i
+		}
+	}
+	return -1
 }
