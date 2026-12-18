@@ -37,6 +37,7 @@ struct __attribute__((aligned(CHRONOS_CACHE_LINE))) chronos_extent_desc {
 	__u64  seq_id;
 	__u32  chunk_idx;
 	__u32  num_chunks;
+	__u8   data_valid;   /* 1 when d->data[] holds clean pre-image bytes */
 	__u8   data[CHRONOS_MAX_EXTENT];
 };
 

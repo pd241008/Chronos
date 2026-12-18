@@ -10,7 +10,7 @@ ARCH       ?= $(shell uname -m | sed 's/x86_64/x86/;s/aarch64/arm64/')
 CFLAGS     ?= -target bpf -O2 -g -Wall -Wextra \
 	      -D__TARGET_ARCH_$(ARCH) \
 	      -I$(KDIR)/include -I$(KDIR)/include/asm \
-	      -I$(KDIR)/arch/$(shell uname -m)/include -I.
+	      -I$(KDIR)/arch/$(shell uname -m)/include -I. -I../support
 
 OBJ = chronos_bpf.o
 

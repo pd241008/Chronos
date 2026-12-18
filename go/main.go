@@ -106,11 +106,12 @@ func processDescriptor(d *ringbuf.ExtentDesc,
 	}
 
 	if ok {
-		// Only attempt a real restore when we have a live fd and a
-		// non-empty extent. Metadata-only descriptors (e.g. interception
-		// channels whose fd/offset the kernel could not populate without
-		// BTF) are detection-only: we log them but never kill or splice.
-		if d.Size > 0 && d.FD > 0 {
+		// Only attempt a real restore when we have a live fd, a non-empty
+		// extent, and clean pre-image bytes captured via the folio kfunc.
+		// Metadata-only descriptors (fd/offset not populated without BTF,
+		// or pre-image bytes not captured without the support module) are
+		// detection-only: we log them but never kill or splice.
+		if d.Size > 0 && d.FD > 0 && d.DataValid != 0 {
 			// Race-free restore: duplicate the target fd via pidfd BEFORE
 			// terminating the process, so the fd survives /proc/<pid>/fd teardown.
 			clonedFD, err := splicer.CloneVictimFD(d.PID, d.FD)
@@ -133,10 +134,18 @@ func processDescriptor(d *ringbuf.ExtentDesc,
 			tel.Observe(telemetry.MetricEvent, 0, d.PID)
 			log.Printf("chronosd: restored extent pid=%d ino=%d offset=%d size=%d mode=%d",
 				d.PID, d.Ino, d.Offset, d.Size, d.Mode)
+		} else if d.Size > 0 && d.FD > 0 && d.DataValid == 0 {
+			log.Printf("chronosd: fd populated but no pre-image data; detection-only pid=%d size=%d",
+				d.PID, d.Size)
 		} else if d.Size > 0 && d.FD == 0 {
-			log.Printf("chronosd: detection-only extent pid=%d size=%d mode=%d " +
-				"(fd not populated; restore deferred until BTF capture)",
-				d.PID, d.Size, d.Mode)
+			if d.DataValid != 0 {
+				log.Printf("chronosd: pre-image captured but fd not populated; detection-only pid=%d size=%d",
+					d.PID, d.Size)
+			} else {
+				log.Printf("chronosd: detection-only extent pid=%d size=%d mode=%d " +
+					"(fd not populated; restore deferred until BTF capture)",
+					d.PID, d.Size, d.Mode)
+			}
 		} else {
 			log.Printf("chronosd: pre-image integrity check FAILED pid=%d; skipping restore",
 				d.PID)

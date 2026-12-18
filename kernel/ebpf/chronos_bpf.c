@@ -46,6 +46,8 @@
 
 #include "chronos_core.h"
 
+#include "chronos_bpf_kfunc.h"
+
 #define CHRONOS_MODE_VFS_WRITE    1
 #define CHRONOS_MODE_VFS_WRITEV   2
 #define CHRONOS_MODE_PAGE_MKWRITE 3
@@ -123,6 +125,7 @@ static inline void chronos_fill_desc(struct chronos_extent_desc *d,
 	d->dev_minor = 0;
 	d->magic_delta = 0;
 	d->entropy_fixed = 0;
+	d->data_valid = 0;
 	d->seq_id = d->ts_ns;
 	d->chunk_idx = 0;
 	d->num_chunks = 1;
@@ -132,6 +135,12 @@ static inline void chronos_fill_desc(struct chronos_extent_desc *d,
 		__u32 f_fd = BPF_CORE_READ(file, f_fd);
 		if (f_fd)
 			d->fd = f_fd;
+		__u64 f_pos = BPF_CORE_READ(file, f_pos);
+		if (f_pos)
+			d->offset = f_pos;
+		struct inode *inode = BPF_CORE_READ(file, f_inode);
+		if (inode)
+			d->ino = BPF_CORE_READ(inode, i_ino);
 	}
 #endif
 }
@@ -171,6 +180,29 @@ static inline void chronos_divert(struct file *file, const char __user *buf,
 		return; /* ringbuf full — drop (bounded memory) */
 
 	chronos_fill_desc(d, file, count, offset, fd, mode);
+
+#ifdef CHRONOS_ENABLE_FOLIO_KFUNC
+	/* Capture clean pre-image bytes via the folio kfunc (Stage 1 support).
+	 * Reads the page backing (file, pgoff) before folio_mark_dirty(),
+	 * giving bit-exact pre-image data for surgical restore. */
+	if (file && count > 0) {
+		__u64 f_pos = d->offset;
+		unsigned long pgoff = f_pos / 4096UL;
+		void *page = chronos_get_clean_folio_kfunc(file, pgoff);
+		if (page) {
+			__u32 copy_len = count < CHRONOS_MAX_EXTENT ? count : CHRONOS_MAX_EXTENT;
+			__u32 page_offset = (__u32)(f_pos % 4096UL);
+			if (page_offset + copy_len > 4096UL)
+				copy_len = 4096UL - page_offset;
+			if (copy_len > 0) {
+				bpf_probe_read_kernel(d->data, copy_len,
+						      (char *)page + page_offset);
+				d->data_valid = 1;
+				d->size = copy_len;
+			}
+		}
+	}
+#endif
 
 	/* Observed leading bytes = magic. Reads within the zeroed window. */
 	__builtin_memcpy(d->magic, window, sizeof(window));
