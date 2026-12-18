@@ -43,12 +43,13 @@ func TestProcessDescriptorRestoresExtent(t *testing.T) {
 	// Build the extent descriptor referencing this process's fd.
 	pid := uint32(os.Getpid())
 	d := &ringbuf.ExtentDesc{
-		PID:    pid,
-		TID:    pid,
-		FD:     uint32(f.Fd()),
-		Size:   8,
-		Offset: 8,
-		Mode:   1,
+		PID:       pid,
+		TID:       pid,
+		FD:        uint32(f.Fd()),
+		Size:      8,
+		Offset:    8,
+		Mode:      1,
+		DataValid: 1,
 	}
 	copy(d.Data[:], original[8:16])
 

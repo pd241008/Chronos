@@ -68,13 +68,14 @@ func TestE2EDaemonConsumption(t *testing.T) {
 
 	pid := uint32(os.Getpid())
 	d := &ringbuf.ExtentDesc{
-		PID:    pid,
-		TID:    pid,
-		FD:     uint32(f.Fd()),
-		Size:   8,
-		Offset: 8,
-		Mode:   1,
-		TsNs:   uint64(time.Now().UnixNano()),
+		PID:       pid,
+		TID:       pid,
+		FD:        uint32(f.Fd()),
+		Size:      8,
+		Offset:    8,
+		Mode:      1,
+		DataValid: 1,
+		TsNs:      uint64(time.Now().UnixNano()),
 	}
 	copy(d.Data[:], original[8:16])
 

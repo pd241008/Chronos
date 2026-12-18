@@ -50,11 +50,12 @@ type ExtentDesc struct {
 	SeqID      uint64
 	ChunkIdx   uint32
 	NumChunks  uint32
+	DataValid  uint8  // 1 when Data[] holds clean pre-image bytes
 	Data       [chronosMaxExtent]byte // pre-image extent bytes
 }
 
 const (
-	extentHeaderSize   = 96
+	extentHeaderSize   = 97
 	extentDescSize     = unsafe.Sizeof(ExtentDesc{})
 	chronosMaxExtent   = 4096 // max diverted extent bytes (matches kernel)
 )
@@ -87,6 +88,7 @@ func MarshalExtentDesc(d *ExtentDesc, buf []byte) (int, error) {
 	binary.LittleEndian.PutUint64(buf[80:88], d.SeqID)
 	binary.LittleEndian.PutUint32(buf[88:92], d.ChunkIdx)
 	binary.LittleEndian.PutUint32(buf[92:96], d.NumChunks)
+	buf[96] = d.DataValid
 	copy(buf[extentHeaderSize:], d.Data[:])
 	return int(extentDescSize), nil
 }
@@ -241,6 +243,7 @@ func decodeExtentDesc(b []byte) (*ExtentDesc, error) {
 	d.SeqID = binary.LittleEndian.Uint64(b[80:88])
 	d.ChunkIdx = binary.LittleEndian.Uint32(b[88:92])
 	d.NumChunks = binary.LittleEndian.Uint32(b[92:96])
+	d.DataValid = b[96]
 	if len(b) > extentHeaderSize {
 		copy(d.Data[:], b[extentHeaderSize:])
 	}
